@@ -55,6 +55,31 @@ async function run() {
       }
     });
 
+    // GET marathons by creator email
+app.get('/my-marathons', async (req, res) => {
+  try {
+    const email = req.query.email;
+    if (!email) return res.status(400).send({ message: 'Missing email' });
+
+    const result = await marathonCollection
+      .find({ creatorEmail: email })
+      .sort({ createdAt: -1 })
+      .toArray();
+
+    res.send(result);
+  } catch (err) {
+    res.status(500).send({ message: 'Failed to load user marathons', error: err });
+  }
+});
+
+// DELETE marathon
+app.delete('/marathons/:id', async (req, res) => {
+  const id = req.params.id;
+  const result = await marathonCollection.deleteOne({ _id: new ObjectId(id) });
+  res.send(result);
+});
+
+
 
     // 👉 POST a New Marathon
     app.post('/marathons', async (req, res) => {
