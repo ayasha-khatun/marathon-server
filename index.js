@@ -57,20 +57,21 @@ async function run() {
 
 
     // 👉 POST a New Marathon
-    app.get('/marathons', async (req, res) => {
+    app.post('/marathons', async (req, res) => {
   try {
-    const sortOrder = req.query.sort === 'oldest' ? 1 : -1; // newest is default
-    const marathons = await marathonCollection
-      .find()
-      .sort({ createdAt: sortOrder }) // 🔁 Sort by createdAt
-      .limit(6)
-      .toArray();
+    const marathon = {
+      ...req.body,
+      createdAt: new Date(),
+    };
 
-    res.send(marathons);
+    const result = await marathonCollection.insertOne(marathon);
+    res.send(result);
   } catch (error) {
-    res.status(500).send({ message: 'Failed to fetch marathons', error });
+    res.status(500).send({ message: 'Failed to add marathon', error });
   }
 });
+
+
     
     // 👉 PATCH: Increment Registration Count
     app.patch('/marathons/:id/increment', async (req, res) => {
