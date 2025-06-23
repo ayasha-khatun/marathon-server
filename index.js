@@ -41,17 +41,6 @@ async function run() {
       }
     });
 
-    // 👉 POST a New Marathon
-    app.post('/marathons', async (req, res) => {
-      try {
-        const marathon = req.body;
-        const result = await marathonCollection.insertOne(marathon);
-        res.send(result);
-      } catch (error) {
-        res.status(500).send({ message: 'Failed to add marathon', error });
-      }
-    });
-
     // 👉 GET Single Marathon by ID
     app.get('/marathons/:id', async (req, res) => {
       try {
@@ -66,6 +55,19 @@ async function run() {
       }
     });
 
+
+    // 👉 POST a New Marathon
+    app.post('/marathons', async (req, res) => {
+      try {
+        const marathon = req.body;
+        const result = await marathonCollection.insertOne(marathon);
+        res.send(result);
+      } catch (error) {
+        res.status(500).send({ message: 'Failed to add marathon', error });
+      }
+    });
+
+    
     // 👉 PATCH: Increment Registration Count
     app.patch('/marathons/:id/increment', async (req, res) => {
       try {
@@ -80,16 +82,6 @@ async function run() {
       }
     });
 
-    // 👉 POST Registration Data
-    app.post('/registrations', async (req, res) => {
-      try {
-        const registration = req.body;
-        const result = await registrationCollection.insertOne(registration);
-        res.send(result);
-      } catch (error) {
-        res.status(500).send({ message: 'Failed to register', error });
-      }
-    });
     // GET all registrations (or filter by user email)
 app.get('/registrations', async (req, res) => {
   try {
@@ -100,7 +92,26 @@ app.get('/registrations', async (req, res) => {
   } catch (error) {
     res.status(500).send({ message: 'Failed to fetch registrations', error });
   }
-});
+}); 
+    // 👉 POST Registration Data
+    app.post('/registrations', async (req, res) => {
+      try {
+        const registration = req.body;
+        const result = await registrationCollection.insertOne(registration);
+        res.send(result);
+      } catch (error) {
+        res.status(500).send({ message: 'Failed to register', error });
+      }
+    });
+
+    app.delete('/registrations/:id', async (req, res) => {
+      const id = req.params.id;
+      const result = await registrationCollection.deleteOne({ _id: new ObjectId(id) });
+      res.send(result);
+    });
+
+    
+
 
 
     // 👉 GET Upcoming Marathon (Static Collection)
