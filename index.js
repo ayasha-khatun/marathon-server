@@ -55,29 +55,24 @@ async function run() {
       }
     });
 
-    // GET marathons by creator email
+   // GET marathons by user
 app.get('/my-marathons', async (req, res) => {
-  try {
-    const email = req.query.email;
-    if (!email) return res.status(400).send({ message: 'Missing email' });
-
-    const result = await marathonCollection
-      .find({ creatorEmail: email })
-      .sort({ createdAt: -1 })
-      .toArray();
-
-    res.send(result);
-  } catch (err) {
-    res.status(500).send({ message: 'Failed to load user marathons', error: err });
+  const email = req.query.email;
+  if (!email) {
+    return res.status(400).send({ message: 'Missing user email' });
   }
-});
 
-// DELETE marathon
-app.delete('/marathons/:id', async (req, res) => {
-  const id = req.params.id;
-  const result = await marathonCollection.deleteOne({ _id: new ObjectId(id) });
+  const result = await marathonCollection.find({ creatorEmail: email }).toArray();
   res.send(result);
 });
+
+
+
+
+
+
+
+
 
 
 
@@ -111,6 +106,24 @@ app.delete('/marathons/:id', async (req, res) => {
         res.status(500).send({ message: 'Failed to increment', error: err });
       }
     });
+
+   // ✅ PATCH (update a marathon by ID)
+app.patch('/marathons/:id', async (req, res) => {
+  const id = req.params.id;
+  const updatedData = req.body;
+  const result = await marathonCollection.updateOne(
+    { _id: new ObjectId(id) },
+    { $set: updatedData }
+  );
+  res.send(result);
+});
+
+   // ✅ DELETE marathon by ID
+app.delete('/marathons/:id', async (req, res) => {
+  const id = req.params.id;
+  const result = await marathonCollection.deleteOne({ _id: new ObjectId(id) });
+  res.send(result);
+});
 
     // GET all registrations (or filter by user email)
 app.get('/registrations', async (req, res) => {
