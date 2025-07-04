@@ -120,26 +120,21 @@ async function run() {
     });
 
     // Public Routes
-    app.get('/marathons', async (req, res) => {
-      try {
-        const marathons = await marathonCollection.find()
-          .sort({ createdAt: -1 })
-          .limit(6)
-          .toArray();
-          
-        res.json({ 
-          success: true,
-          data: marathons 
-        });
-      } catch (err) {
-        console.error('Failed to fetch marathons:', err);
-        res.status(500).json({
-          success: false,
-          message: 'Failed to retrieve marathons',
-          code: 'MARATHONS_FETCH_FAILED'
-        });
-      }
-    });
+   app.get('/marathons', async (req, res) => {
+  const limit = parseInt(req.query.limit) || 0;
+  const sort = req.query.sort || 'newest';
+
+  const sortOrder = sort === 'oldest' ? 1 : -1;
+
+  const marathons = await marathonCollection.find()
+    .sort({ createdAt: sortOrder })
+    .limit(limit)
+    .toArray();
+
+  res.json({ success: true, data: marathons });
+});
+
+
 
     app.get('/marathons/:id', async (req, res) => {
       try {
@@ -497,6 +492,10 @@ process.on('SIGINT', async () => {
   process.exit(0);
 });
 
+app.get('/', (req, res) => {
+  res.send('Recipe Book API is running ✅');
+});
+
 // Start server
 run().then(() => {
   app.listen(port, () => {
@@ -507,3 +506,4 @@ run().then(() => {
   console.error('❌ Failed to start server:', err);
   process.exit(1);
 });
+
