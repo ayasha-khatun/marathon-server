@@ -19,7 +19,7 @@ app.use(express.json());
 // MongoDB Connection with error handling
 const uri = `mongodb+srv://${process.env.DB_USER}:${encodeURIComponent(process.env.DB_PASSWORD)}@cluster0.hdyrpo2.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
-const client = new MongoClient(uri, {
+const client = new MongoClient(uri,{
   serverApi: {
     version: ServerApiVersion.v1,
     strict: true,
